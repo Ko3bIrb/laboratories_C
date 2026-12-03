@@ -9,7 +9,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -17,11 +17,11 @@ void setupConsole() {
 #endif
 }
 
-// Общие данные сотрудника принадлежат базовому классу.
+// Заполняет общие поля сотрудника: имя, номер и стаж.
 Employee::Employee(std::string name, int id, int experience)
     : name(std::move(name)), id(id), experience(experience) {}
 
-// Общая часть вывода одинакова; действие зависит от реальной должности.
+// Печатаем данные сотрудника и его действие.
 void Employee::print() const {
     std::cout << '#' << id << ' ' << name << ", стаж: " << experience << " лет — ";
     work();

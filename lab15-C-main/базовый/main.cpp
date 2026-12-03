@@ -1,6 +1,7 @@
 #include "Kmp.h"
 #include <iostream>
 
+// Строит префикс-функцию и показывает первое вхождение образца.
 int main() {
     setupConsole();
     const std::string text = "bac ababaca ababa", pattern = "ababa";

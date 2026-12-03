@@ -10,7 +10,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -18,7 +18,7 @@ void setupConsole() {
 #endif
 }
 
-// Соседние байты UTF-8, начинающиеся с 10, продолжают текущий символ.
+// Разбиваем строку UTF-8 на символы.
 std::vector<std::string_view> utf8Characters(const std::string& text) {
     std::vector<std::string_view> characters;
     std::string_view view(text);
@@ -32,7 +32,7 @@ std::vector<std::string_view> utf8Characters(const std::string& text) {
     return characters;
 }
 
-// table[i][j] хранит длину общей подпоследовательности двух префиксов.
+// Находим самую длинную общую подпоследовательность.
 LcsResult longestCommonSubsequence(const std::vector<std::string_view>& x,
                                    const std::vector<std::string_view>& y) {
     LcsResult result{Table(x.size() + 1, std::vector<long long>(y.size() + 1)), {}};
@@ -44,11 +44,10 @@ LcsResult longestCommonSubsequence(const std::vector<std::string_view>& x,
         }
     }
 
-    // Идём от правого нижнего угла к началу и собираем ответ в обратном порядке.
+    // Собираем общую подпоследовательность.
     std::size_t i = x.size(), j = y.size();
     while (i > 0 && j > 0) {
         if (x[i - 1] == y[j - 1]) {
-            // Равные последние символы добавляем в ответ и убираем из обоих префиксов.
             result.sequence.push_back(x[i - 1]);
             --i;
             --j;
@@ -62,12 +61,13 @@ LcsResult longestCommonSubsequence(const std::vector<std::string_view>& x,
     return result;
 }
 
-// Идём по строкам таблицы снизу вверх и восстанавливаем один оптимальный набор.
+// Восстанавливаем лучший набор предметов.
 std::vector<int> selectedItems(const std::vector<Item>& items, const Table& dp, int capacity) {
     std::vector<int> selected;
+    // Оставшаяся вместимость рюкзака.
     int w = capacity;
     for (std::size_t i = items.size(); i > 0; --i) {
-        // Если результат не изменился, существует оптимальный набор без этого предмета.
+        // Пропускаем предмет, если он не улучшает результат.
         if (dp[i][w] == dp[i - 1][w]) continue;
         selected.push_back(static_cast<int>(i) - 1);
         w -= items[i - 1].weight;
@@ -76,7 +76,7 @@ std::vector<int> selectedItems(const std::vector<Item>& items, const Table& dp, 
     return selected;
 }
 
-// table[i][w] хранит наибольшую ценность для первых i предметов и вместимости w.
+// Строим таблицу максимальной ценности для разных вместимостей.
 Table knapsackTable(const std::vector<Item>& items, int capacity) {
     Table dp(items.size() + 1, std::vector<long long>(capacity + 1));
     for (std::size_t i = 1; i <= items.size(); ++i) {
@@ -84,7 +84,6 @@ Table knapsackTable(const std::vector<Item>& items, int capacity) {
         for (int w = 0; w <= capacity; ++w) {
             dp[i][w] = dp[i - 1][w];
             if (item.weight <= w) {
-                // Строка i - 1 исключает повторный выбор текущего предмета.
                 dp[i][w] = std::max(dp[i][w], dp[i - 1][w - item.weight] + item.value);
             }
         }
@@ -92,7 +91,7 @@ Table knapsackTable(const std::vector<Item>& items, int capacity) {
     return dp;
 }
 
-// Подписываем столбцы и строки номерами префиксов или значениями вместимости.
+// Печатает таблицу с номерами строк и столбцов.
 void printTable(const Table& table) {
     int width = static_cast<int>(std::max(std::to_string(table.back().back()).size(),
                                           std::to_string(table.front().size()).size())) + 2;

@@ -6,6 +6,7 @@
 #include <vector>
 
 struct Road { int from, to, cost; };
+// Выбранные дороги, общая стоимость и группы связанных городов.
 struct Forest {
     std::vector<Road> roads;
     std::vector<std::vector<int>> groups;
@@ -14,7 +15,7 @@ struct Forest {
     void add(Road road);
 };
 
-// Сравниваем сначала стоимость, затем номера городов для воспроизводимого вывода.
+// Сравниваем дороги по стоимости, затем по номерам городов.
 inline bool cheaper(Road a, Road b) {
     return std::tie(a.cost, a.from, a.to) < std::tie(b.cost, b.from, b.to);
 }
@@ -25,6 +26,7 @@ void printForest(const char* algorithm, const Forest& forest, const std::vector<
 
 Forest kruskal(int size, std::vector<Road> roads);
 
+// Хранит группы городов, уже соединённых выбранными дорогами.
 class DisjointSets {
     std::vector<int> parent, rank;
 
@@ -33,6 +35,7 @@ public:
 
     int find(int vertex);
 
+    // Возвращает true, если удалось объединить две разные группы.
     bool join(int a, int b);
 };
 

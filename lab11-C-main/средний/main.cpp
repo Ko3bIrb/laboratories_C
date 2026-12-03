@@ -1,5 +1,6 @@
 #include "Graph.h"
 
+// Находит компоненты связности и вершины, достижимые из вершины 7.
 int main() {
     setupConsole();
     auto graph = exampleGraph();

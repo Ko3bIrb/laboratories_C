@@ -11,9 +11,11 @@
 
 void runDirectoryMenu();
 
+// Общие данные для всех должностей.
 class Employee {
     int id;
     std::string name, department;
+    // Стаж хранится в годах, зарплата — в рублях.
     int experience, salary;
 
 public:
@@ -60,6 +62,7 @@ public:
 
 std::unique_ptr<Employee> makeEmployee(int type, int id, const std::string& name, const std::string& department, int years, int salary);
 
+// Хранит список сотрудников.
 class EmployeeDirectory {
     std::vector<std::unique_ptr<Employee>> employees;
 
@@ -70,11 +73,12 @@ public:
 
     void remove(int id);
 
+    // Возвращает сотрудника по номеру строки, начиная с 1.
     const Employee& at(int position) const;
 
     void sort(int criterion);
 
-    // Поиск печатает все записи, удовлетворяющие переданному условию.
+    // Печатаем сотрудников, подходящих под условие.
     template<class Match>
     void showMatches(Match match) const {
         requireEmployees();

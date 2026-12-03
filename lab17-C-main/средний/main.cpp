@@ -1,5 +1,6 @@
 #include "EmployeeDirectory.h"
 
+// Проверяет сохранение, загрузку и обращение по номеру строки.
 int main() {
     setupConsole();
     EmployeeDirectory directory;
@@ -14,7 +15,7 @@ int main() {
         std::cout << "Восстановлены должности и поля из файла:\n";
         restored.showAll();
 
-        // Проверяем обработку ошибки после успешной загрузки.
+        // Проверяем обращение к несуществующей строке.
         restored.at(99).print();
     } catch (const std::out_of_range& error) {
         std::cout << "Ошибка доступа: " << error.what() << '\n';

@@ -8,7 +8,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -16,31 +16,30 @@ void setupConsole() {
 #endif
 }
 
-// Индекс -1 обозначает пустое поддерево.
+// Возвращаем высоту поддерева.
 int SearchTree::height(int node) const { return node == -1 ? 0 : nodes[node].height; }
 
-// Высота меняется только у узлов, чьи поддеревья изменились.
+// Обновляем высоту узла.
 void SearchTree::updateHeight(int node) {
     nodes[node].height = 1 + std::max(height(nodes[node].left), height(nodes[node].right));
 }
 
-// Положительное число означает, что левая ветвь выше.
+// Считаем разницу высот левой и правой ветвей.
 int SearchTree::balance(int node) const {
     return height(nodes[node].left) - height(nodes[node].right);
 }
 
-// Поднимаем правого потомка, сохраняя порядок ключей.
+// Поворачиваем поддерево влево.
 int SearchTree::rotateLeft(int node) {
     int top = nodes[node].right;
     nodes[node].right = nodes[top].left;
-    // Старый корень становится левым потомком. Внутренняя ветвь уже перенесена.
     nodes[top].left = node;
     updateHeight(node);
     updateHeight(top);
     return top;
 }
 
-// Поднимаем левого потомка, сохраняя порядок ключей.
+// Поворачиваем поддерево вправо.
 int SearchTree::rotateRight(int node) {
     int top = nodes[node].left;
     nodes[node].left = nodes[top].right;
@@ -50,12 +49,11 @@ int SearchTree::rotateRight(int node) {
     return top;
 }
 
-// После вставки проверяем баланс. Если ветвь изгибается, нужны два поворота.
+// Восстанавливаем баланс дерева после вставки или удаления.
 int SearchTree::rebalance(int node) {
     updateHeight(node);
     if (balance(node) > 1) {
         int left = nodes[node].left;
-        // Если левая ветвь наклонена вправо, сначала выпрямляем её левым поворотом.
         if (balance(left) < 0) nodes[node].left = rotateLeft(left);
         return rotateRight(node);
     }
@@ -67,7 +65,7 @@ int SearchTree::rebalance(int node) {
     return node;
 }
 
-// AVL меняется снизу вверх, поэтому после рекурсии можно восстановить баланс.
+// Вставляем ключ с балансировкой дерева.
 int SearchTree::insertAvl(int node, int key) {
     if (node == -1) return addNode(key);
     if (key < nodes[node].key) nodes[node].left = insertAvl(nodes[node].left, key);
@@ -76,7 +74,7 @@ int SearchTree::insertAvl(int node, int key) {
     return rebalance(node);
 }
 
-// Добавляем лист и возвращаем его индекс.
+// Создаём узел и возвращаем его индекс.
 int SearchTree::addNode(int key) {
     if (!freeNodes.empty()) {
         int index = freeNodes.back();
@@ -88,7 +86,7 @@ int SearchTree::addNode(int key) {
     return static_cast<int>(nodes.size()) - 1;
 }
 
-// При двух потомках заменяем ключ минимумом справа. После удаления балансируем путь к корню.
+// Удаляем ключ из поддерева AVL.
 int SearchTree::eraseAvl(int node, int key) {
     if (node == -1) return -1;
     if (key < nodes[node].key) {
@@ -110,7 +108,7 @@ int SearchTree::eraseAvl(int node, int key) {
     return rebalance(node);
 }
 
-// Простая вставка BST через цикл работает и на длинной цепочке.
+// Вставляем ключ в обычное дерево поиска.
 void SearchTree::insertBst(int key) {
     if (root == -1) {
         root = addNode(key);
@@ -130,16 +128,16 @@ void SearchTree::insertBst(int key) {
     }
 }
 
-// Оба дерева используют одинаковое хранение, отличается только балансировка.
+// Создаём обычное дерево поиска или AVL-дерево.
 SearchTree::SearchTree(bool avl) : balanceTree(avl) {}
 
-// Выбираем алгоритм вставки для выбранного типа дерева.
+// Вставляем ключ в дерево.
 void SearchTree::insert(int key) {
     if (balanceTree) root = insertAvl(root, key);
     else insertBst(key);
 }
 
-// Ищем ключ сверху вниз по порядку BST.
+// Проверяем, есть ли ключ в дереве.
 bool SearchTree::contains(int key) const {
     int node = root;
     while (node != -1 && nodes[node].key != key) {
@@ -148,7 +146,7 @@ bool SearchTree::contains(int key) const {
     return node != -1;
 }
 
-// Самый правый узел содержит максимум.
+// Возвращаем наибольший ключ.
 std::optional<int> SearchTree::maximum() const {
     if (root == -1) return std::nullopt;
     int node = root;
@@ -156,10 +154,10 @@ std::optional<int> SearchTree::maximum() const {
     return nodes[node].key;
 }
 
-// Удаляем ключ из сбалансированного дерева и обновляем его корень.
+// Удаляем ключ из AVL-дерева.
 void SearchTree::removeFromAvl(int key) {
     if (balanceTree) root = eraseAvl(root, key);
 }
 
-// Высота AVL доступна в корне.
+// Возвращаем высоту AVL-дерева.
 int SearchTree::avlHeight() const { return height(root); }

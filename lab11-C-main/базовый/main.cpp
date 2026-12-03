@@ -1,5 +1,6 @@
 #include "Graph.h"
 
+// Показывает изменение рёбер и обходы графа.
 int main() {
     setupConsole();
     auto graph = exampleGraph();

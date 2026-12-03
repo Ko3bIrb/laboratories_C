@@ -3,9 +3,11 @@
 #include <memory>
 #include <string_view>
 
+// Дерево для хранения слов и поиска по ним.
 class Trie {
     struct Node {
         std::map<char, std::unique_ptr<Node>> children;
+        // Здесь заканчивается целое слово.
         bool word = false;
     };
     Node root;

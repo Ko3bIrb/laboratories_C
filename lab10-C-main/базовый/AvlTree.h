@@ -3,12 +3,14 @@
 #include <optional>
 #include <vector>
 
-// Храним узлы в векторе и обращаемся к ним по индексам, чтобы не зависеть от адресов.
+// Обычное дерево поиска и AVL-дерево.
 class SearchTree {
     struct Node { int key; int left = -1; int right = -1; int height = 1; };
     std::vector<Node> nodes;
+    // Свободные индексы для новых узлов.
     std::vector<int> freeNodes;
     int root = -1;
+    // Включена ли балансировка AVL.
     bool balanceTree;
 
     int height(int node) const;

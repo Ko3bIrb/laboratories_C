@@ -9,7 +9,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -17,7 +17,7 @@ void setupConsole() {
 #endif
 }
 
-// Отмечаем вершину до рекурсии, чтобы не ходить по кругу.
+// Посещаем доступные вершины в глубину.
 void Graph::visit(int vertex, std::vector<bool>& seen, std::vector<int>& order) const {
     seen[vertex] = true;
     order.push_back(vertex);
@@ -26,11 +26,10 @@ void Graph::visit(int vertex, std::vector<bool>& seen, std::vector<int>& order) 
     }
 }
 
-// BFS запоминает, из какой вершины впервые пришёл в каждую соседнюю.
+// Обходим граф в ширину и запоминаем предков.
 std::vector<int> Graph::parentsFrom(int start, std::vector<int>& order) const {
     std::vector<int> parent(size(), -1);
     std::queue<int> pending;
-    // Значение −1 значит «не посещена». У старта предок равен самому старту.
     parent[start] = start;
     pending.push(start);
     while (!pending.empty()) {
@@ -39,7 +38,6 @@ std::vector<int> Graph::parentsFrom(int start, std::vector<int>& order) const {
         order.push_back(vertex);
         for (int next = 0; next < size(); ++next) {
             if (!matrix[vertex][next] || parent[next] != -1) continue;
-            // Отмечаем при добавлении в очередь, чтобы добавить соседа только один раз.
             parent[next] = vertex;
             pending.push(next);
         }
@@ -47,13 +45,13 @@ std::vector<int> Graph::parentsFrom(int start, std::vector<int>& order) const {
     return parent;
 }
 
-// У нового графа пока нет рёбер.
+// Создаём граф без рёбер.
 Graph::Graph(int vertices) : matrix(vertices, std::vector<bool>(vertices)) {}
 
-// Количество строк равно количеству вершин.
+// Возвращаем число вершин.
 int Graph::size() const { return static_cast<int>(matrix.size()); }
 
-// Одно неориентированное ребро занимает две симметричные клетки.
+// Добавляем или удаляем ребро.
 void Graph::setEdge(int from, int to, bool present) {
     matrix.at(from).at(to) = present;
     matrix.at(to).at(from) = present;
@@ -71,7 +69,7 @@ void Graph::print() const {
     }
 }
 
-// Рекурсивный DFS возвращает все вершины, достижимые из start.
+// Обходим граф в глубину рекурсивно.
 std::vector<int> Graph::dfs(int start) const {
     std::vector<int> order;
     std::vector<bool> seen(size());
@@ -79,7 +77,7 @@ std::vector<int> Graph::dfs(int start) const {
     return order;
 }
 
-// В итеративном DFS стек хранит вершины, которые ещё предстоит обработать.
+// Обходим граф в глубину без рекурсии.
 std::vector<int> Graph::dfsIterative(int start) const {
     std::vector<int> order;
     std::vector<bool> seen(size());
@@ -91,7 +89,6 @@ std::vector<int> Graph::dfsIterative(int start) const {
         if (seen[vertex]) continue;
         seen[vertex] = true;
         order.push_back(vertex);
-        // Кладём большие номера раньше: из стека первым выйдет меньший.
         for (int next = size() - 1; next >= 0; --next) {
             if (matrix[vertex][next] && !seen[next]) pending.push(next);
         }
@@ -99,14 +96,14 @@ std::vector<int> Graph::dfsIterative(int start) const {
     return order;
 }
 
-// BFS посещает вершины от ближних к дальним.
+// Обходим граф в ширину.
 std::vector<int> Graph::bfs(int start) const {
     std::vector<int> order;
     parentsFrom(start, order);
     return order;
 }
 
-// Один DFS обходит целую компоненту. Следующий начинаем с непосещённой вершины.
+// Находим все компоненты связности.
 std::vector<std::vector<int>> Graph::components() const {
     std::vector<std::vector<int>> groups;
     std::vector<bool> seen(size());
@@ -118,7 +115,7 @@ std::vector<std::vector<int>> Graph::components() const {
     return groups;
 }
 
-// Идём по родителям от конца к началу, потом разворачиваем путь.
+// Находим путь с наименьшим числом рёбер.
 std::vector<int> Graph::shortestPath(int start, int finish) const {
     std::vector<int> order, path;
     auto parent = parentsFrom(start, order);
@@ -129,7 +126,7 @@ std::vector<int> Graph::shortestPath(int start, int finish) const {
     return path;
 }
 
-// В режиме ручного ввода проверяем границы до обращения к матрице.
+// Читаем граф и начальную и конечную вершины.
 static std::optional<Graph> readGraph(int& start, int& finish) {
     int vertices, edgeCount;
     std::cout << "Число вершин и рёбер: ";
@@ -148,7 +145,7 @@ static std::optional<Graph> readGraph(int& start, int& finish) {
     return graph;
 }
 
-// Обходы печатают вершины, а BFS дополнительно восстанавливает путь.
+// Выбирает граф, печатает обходы и ищет кратчайший путь.
 int runGraphApp() {
     std::cout << "0 — пример, 1 — свой граф: ";
     int mode;
@@ -170,7 +167,7 @@ int runGraphApp() {
     return 0;
 }
 
-// Две компоненты: цикл 0–6 и отдельное ребро 7–8.
+// Создаём пример графа с двумя компонентами.
 Graph exampleGraph() {
     Graph graph(9);
     for (auto edge : {std::pair{0,1}, {1,2}, {2,3}, {3,6}, {6,4}, {4,5}, {5,0}, {7,8}}) {

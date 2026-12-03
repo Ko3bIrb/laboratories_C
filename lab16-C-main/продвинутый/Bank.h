@@ -8,9 +8,11 @@
 
 void runBankMenu();
 
+// Денежная сумма в копейках.
 using Money = long long;
 constexpr Money maxMoney = 1'000'000'000'000LL;
 
+// Общие данные и операции для всех счетов.
 class Account {
     int id;
     std::string owner;
@@ -24,7 +26,9 @@ public:
     Money funds() const;
     virtual int type() const = 0;
     virtual const char* title() const = 0;
+    // Максимальный допустимый долг в копейках.
     virtual Money limit() const = 0;
+    // Сумма начисления или списания за период.
     virtual Money interest() const = 0;
 
     void check(Money nextBalance) const;
@@ -62,6 +66,7 @@ public:
 std::unique_ptr<Account> makeAccount(int type, int id, std::string owner, Money balance);
 
 class Bank {
+    // Список счетов банка.
     std::vector<std::unique_ptr<Account>> accounts;
     std::vector<std::string> journal;
 
@@ -80,7 +85,6 @@ public:
 
     void applyInterest(int id);
 
-    // Меню показывает коллекции через ссылки только для чтения.
     const auto& list() const { return accounts; }
     const auto& history() const { return journal; }
 

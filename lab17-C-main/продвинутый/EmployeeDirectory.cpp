@@ -9,7 +9,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -17,7 +17,7 @@ void setupConsole() {
 #endif
 }
 
-// Здесь же проверяем данные, которые могут прийти как с клавиатуры, так и из файла.
+// Создаём сотрудника и проверяем его данные.
 Employee::Employee(int id, std::string name, std::string department, int experience, int salary)
     : id(id), name(std::move(name)), department(std::move(department)),
           experience(experience), salary(salary) {
@@ -39,13 +39,13 @@ int Employee::years() const { return experience; }
 
 int Employee::pay() const { return salary; }
 
-// Общие поля печатаются здесь, должность и обязанности выбирает производный класс.
+// Печатаем данные сотрудника, должность и обязанности.
 void Employee::print() const {
     std::cout << '#' << id << ' ' << name << " | " << title() << " | " << department
               << " | " << experience << " лет | " << salary << " руб. | " << duty() << '\n';
 }
 
-// Числовой код типа помогает восстановить реальный класс при загрузке.
+// Записываем данные сотрудника в файл.
 void Employee::write(std::ostream& file) const {
     file << type() << ' ' << id << ' ' << experience << ' ' << salary << ' '
          << std::quoted(name) << ' ' << std::quoted(department) << '\n';
@@ -69,12 +69,12 @@ const char* Intern::title() const { return "Стажёр"; }
 
 const char* Intern::duty() const { return "учится у наставника"; }
 
-// Общая проверка для операций, которым нужен хотя бы один объект.
+// Проверяем, есть ли сотрудники в справочнике.
 void EmployeeDirectory::requireEmployees() const {
     if (employees.empty()) throw std::logic_error("Список сотрудников пуст");
 }
 
-// Проверяем, свободен ли ID, и только потом принимаем объект.
+// Добавляем сотрудника с уникальным ID.
 void EmployeeDirectory::add(std::unique_ptr<Employee> employee) {
     if (employees.size() >= 10000) throw std::out_of_range("В справочнике уже 10000 сотрудников");
     auto sameNumber = [&](const auto& current) { return current->number() == employee->number(); };
@@ -84,7 +84,7 @@ void EmployeeDirectory::add(std::unique_ptr<Employee> employee) {
     employees.push_back(std::move(employee));
 }
 
-// Удаляем по ID, потому что порядковый номер может меняться после сортировки.
+// Удаляем сотрудника по ID.
 void EmployeeDirectory::remove(int id) {
     requireEmployees();
     auto match = std::find_if(employees.begin(), employees.end(),
@@ -93,7 +93,7 @@ void EmployeeDirectory::remove(int id) {
     employees.erase(match);
 }
 
-// Номер строки начинается с 1. Проверяем обе границы до обращения к вектору.
+// Проверяем номер строки и возвращаем сотрудника.
 const Employee& EmployeeDirectory::at(int position) const {
     requireEmployees();
     if (position < 1 || static_cast<std::size_t>(position) > employees.size()) {
@@ -102,7 +102,7 @@ const Employee& EmployeeDirectory::at(int position) const {
     return *employees[static_cast<std::size_t>(position - 1)];
 }
 
-// Равные значения сохраняют прежний порядок.
+// Сортируем сотрудников по зарплате, стажу или имени.
 void EmployeeDirectory::sort(int criterion) {
     requireEmployees();
     std::stable_sort(employees.begin(), employees.end(), [criterion](const auto& a, const auto& b) {
@@ -112,12 +112,12 @@ void EmployeeDirectory::sort(int criterion) {
     });
 }
 
-// Тот же обход с условием «подходит каждый» показывает всю коллекцию.
+// Печатаем весь список сотрудников.
 void EmployeeDirectory::showAll() const {
     showMatches([](const Employee&) { return true; });
 }
 
-// Сохраняем слова с пробелами. Пустые значения просим ввести заново.
+// Читаем строку целиком.
 std::string readLine(const char* prompt, bool allowEmpty = false) {
     while (true) {
         std::cout << prompt;
@@ -128,7 +128,7 @@ std::string readLine(const char* prompt, bool allowEmpty = false) {
     }
 }
 
-// Различаем текст вместо числа и число вне допустимого диапазона.
+// Разбираем целое число из строки и проверяем диапазон.
 int parseNumber(const std::string& line, int low, int high) {
     auto first = line.find_first_not_of(" \t\r");
     if (first == std::string::npos) throw std::invalid_argument("Ожидалось целое число");
@@ -148,7 +148,7 @@ int parseNumber(const std::string& line, int low, int high) {
     return value;
 }
 
-// После ошибки повторяем тот же вопрос, чтобы сохранить уже введённые поля.
+// Запрашиваем целое число из заданного диапазона.
 int readNumber(const char* prompt, int low, int high) {
     while (true) {
         auto line = readLine(prompt, true);
@@ -160,7 +160,7 @@ int readNumber(const char* prompt, int low, int high) {
     }
 }
 
-// Читаем поля в порядке, который видит пользователь.
+// Читаем данные нового сотрудника и добавляем его в справочник.
 void addEmployee(EmployeeDirectory& directory) {
     int type = readNumber("Должность (1 менеджер, 2 разработчик, 3 стажёр): ", 1, 3);
     int id = readNumber("ID: ", 1, 1000000);
@@ -172,7 +172,7 @@ void addEmployee(EmployeeDirectory& directory) {
     std::cout << "Добавлено.\n";
 }
 
-// Ищем подстроку в имени или отделе, или точное значение стажа.
+// Ищем по имени, отделу или стажу.
 void search(const EmployeeDirectory& directory) {
     int choice = readNumber("По чему искать (1 имя, 2 отдел, 3 стаж): ", 1, 3);
     if (choice == 3) {
@@ -187,7 +187,7 @@ void search(const EmployeeDirectory& directory) {
     }
 }
 
-// При проблеме записи можно ввести другой путь или отменить операцию.
+// Сохраняем справочник по указанному пути.
 void save(const EmployeeDirectory& directory) {
     while (true) {
         auto name = readLine("Путь файла (пустая строка — отмена): ", true);
@@ -202,7 +202,7 @@ void save(const EmployeeDirectory& directory) {
     }
 }
 
-// Ошибка команды не завершает работу всего справочника.
+// Обрабатываем команды меню справочника.
 
 void runDirectoryMenu() {
     EmployeeDirectory directory;
@@ -239,11 +239,10 @@ void runDirectoryMenu() {
     }
 }
 
-// Фабрика создаёт сотрудника нужной должности и возвращает указатель на Employee.
+// Создаём сотрудника выбранной должности.
 std::unique_ptr<Employee> makeEmployee(int type, int id, const std::string& name,
                                              const std::string& department, int years, int salary) {
     switch (type) {
-        // Тот же числовой код используется и в меню, и при чтении файла.
         case 1: return std::make_unique<Manager>(id, name, department, years, salary);
         case 2: return std::make_unique<Developer>(id, name, department, years, salary);
         case 3: return std::make_unique<Intern>(id, name, department, years, salary);
@@ -251,18 +250,17 @@ std::unique_ptr<Employee> makeEmployee(int type, int id, const std::string& name
     }
 }
 
-// Кавычки вокруг строк сохраняют пробелы, кавычки и обратные косые черты в полях.
+// Сохраняем справочник в файл.
     void EmployeeDirectory::save(const std::filesystem::path& path) const {
         std::ofstream file(path);
         if (!file) throw std::runtime_error("Не удалось открыть файл для записи");
         file << "EMPLOYEES1 " << employees.size() << '\n';
-        // Каждая запись содержит тип, чтобы при загрузке восстановить нужный подкласс.
         for (const auto& employee : employees) employee->write(file);
         file.close();
         if (!file) throw std::runtime_error("Не удалось записать файл полностью");
     }
 
-    // При ошибке разбора старый справочник остаётся доступным.
+    // Загружаем справочник из файла.
     void EmployeeDirectory::load(const std::filesystem::path& path) {
         std::ifstream file(path);
         if (!file) throw std::runtime_error("Не удалось открыть файл для загрузки");
@@ -282,6 +280,5 @@ std::unique_ptr<Employee> makeEmployee(int type, int id, const std::string& name
         }
         file >> std::ws;
         if (!file.eof() || file.bad()) throw std::runtime_error("После записей остались лишние данные");
-        // Заменяем список только после проверки всех строк и идентификаторов.
         employees.swap(next.employees);
     }

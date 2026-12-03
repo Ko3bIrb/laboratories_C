@@ -1,8 +1,10 @@
 #include "AvlTree.h"
 #include <iostream>
 
+// Проверяет повороты и удаление в AVL-дереве.
 int main() {
     setupConsole();
+    // Четыре набора ключей для проверки поворотов.
     const std::vector<std::vector<int>> orders{
         {30, 20, 10}, {10, 20, 30}, {30, 10, 20}, {10, 30, 20}
     };
@@ -15,6 +17,7 @@ int main() {
         if (avl.avlHeight() != 2 || avl.maximum() != 30) return 1;
     }
 
+    // Проверяем дерево после удаления ключей.
     SearchTree avl(true);
     for (int key : {30, 10, 20, 40, 50}) avl.insert(key);
     avl.removeFromAvl(50);

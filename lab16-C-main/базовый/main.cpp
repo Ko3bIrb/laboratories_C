@@ -2,6 +2,7 @@
 #include <memory>
 #include <vector>
 
+// Выводит данные и действия сотрудников разных должностей.
 int main() {
     setupConsole();
     std::vector<std::unique_ptr<Employee>> team;

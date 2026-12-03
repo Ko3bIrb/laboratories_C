@@ -1,5 +1,6 @@
 #include "EmployeeDirectory.h"
 
+// Показывает сортировку по зарплате и поиск по отделу.
 int main() {
     setupConsole();
     EmployeeDirectory directory;
@@ -7,7 +8,6 @@ int main() {
     directory.add(makeEmployee(2, 12, "Иван", "Разработка", 4, 120000));
     directory.add(makeEmployee(3, 13, "Ольга", "Стажировка", 0, 40000));
 
-    // Через один интерфейс выводим разные должности и их действия.
     std::cout << "Сотрудники по зарплате:\n";
     directory.sort(1);
     directory.showAll();

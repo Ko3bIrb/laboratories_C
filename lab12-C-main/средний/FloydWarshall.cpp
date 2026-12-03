@@ -10,7 +10,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -18,7 +18,7 @@ void setupConsole() {
 #endif
 }
 
-// Идём по записанным первым шагам до нужной вершины.
+// Восстанавливаем путь между двумя вершинами.
 std::vector<int> Paths::path(int from, int to) const {
     if (next[from][to] == -1) return {};
     std::vector<int> result{from};
@@ -29,7 +29,7 @@ std::vector<int> Paths::path(int from, int to) const {
     return result;
 }
 
-// Сначала есть только прямые рёбра. Затем разрешаем новые промежуточные вершины.
+// Находит кратчайшие пути между всеми парами вершин.
 Paths floydWarshall(const Graph& graph) {
     int size = static_cast<int>(graph.size());
     Paths result{std::vector<Distances>(size, Distances(size, infinity)),
@@ -45,7 +45,7 @@ Paths floydWarshall(const Graph& graph) {
             }
         }
     }
-    // Внешний цикл по middle меняет набор вершин, через которые уже можно строить путь.
+    // Проверяем, можно ли сократить пути.
     for (int middle = 0; middle < size; ++middle) {
         for (int from = 0; from < size; ++from) {
             if (distance[from][middle] == infinity) continue;
@@ -54,19 +54,18 @@ Paths floydWarshall(const Graph& graph) {
                 long long candidate = distance[from][middle] + distance[middle][to];
                 if (candidate >= distance[from][to]) continue;
                 distance[from][to] = candidate;
-                // Для нового маршрута первый шаг совпадает с первым шагом на пути к middle.
                 result.next[from][to] = result.next[from][middle];
             }
         }
     }
-    // При отрицательном цикле кратчайший путь может не иметь конечного веса.
+    // Проверяем, есть ли отрицательный цикл.
     for (int vertex = 0; vertex < size; ++vertex) {
         if (distance[vertex][vertex] < 0) throw std::logic_error("Обнаружен отрицательный цикл");
     }
     return result;
 }
 
-// Печатаем бесконечные расстояния как INF, чтобы матрица читалась легче.
+// Печатаем матрицу расстояний.
 static void printMatrix(const Paths& paths) {
     for (const auto& row : paths.distance) {
         for (auto value : row) {
@@ -77,6 +76,7 @@ static void printMatrix(const Paths& paths) {
     }
 }
 
+// Показывает поиск путей в графе с отрицательным ребром.
 void showDirectedExample() {
     Graph directed{{{1, 3}, {2, 14}}, {{2, -2}}, {{3, 4}}, {}};
     Paths paths = floydWarshall(directed);

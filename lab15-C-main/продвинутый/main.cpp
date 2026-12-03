@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string_view>
 
+// Ищет образец в тексте или запускает сравнение алгоритмов.
 int main(int argc, char* argv[]) {
     setupConsole();
     if (argc == 2 && std::string_view(argv[1]) == "--compare") return compareStringSearch() ? 0 : 1;
@@ -15,6 +16,7 @@ int main(int argc, char* argv[]) {
     }
     std::string text, pattern, numbers;
     if (argc == 2) {
+        // Читаем текст из файла.
         std::ifstream input(std::filesystem::u8path(argv[1]), std::ios::binary);
         if (!input) {
             std::cerr << "Не удалось открыть файл.\n";
@@ -49,6 +51,7 @@ int main(int argc, char* argv[]) {
     std::istringstream input(numbers);
     std::vector<int> values;
     int number;
+    // Читаем список целых чисел.
     while (true) {
         input >> std::ws;
         if (input.eof()) break;

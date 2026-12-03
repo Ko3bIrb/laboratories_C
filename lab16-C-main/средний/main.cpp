@@ -1,12 +1,13 @@
 #include "Shapes.h"
 #include <iostream>
 
-// Печатаем площадь и периметр через виртуальные методы.
+// Печатаем площадь и периметр.
 void print(const Shape& shape) {
     std::cout << shape.name() << ": площадь " << shape.area()
               << ", периметр " << shape.perimeter() << '\n';
 }
 
+// Показывает масштабирование фигур и счётчик объектов.
 int main() {
     setupConsole();
     {
@@ -14,7 +15,7 @@ int main() {
         auto rectangle = makeShape(ShapeType::rectangle, 2, 5);
         auto triangle = makeShape(ShapeType::triangle, 3, 4, 5);
         auto copy = triangle->clone();
-        // Масштабируем клон через указатель на Shape. Исходный треугольник не меняется.
+        // Масштабируем копию треугольника.
         copy->scale(2);
         print(*circle);
         print(*rectangle);

@@ -1,5 +1,6 @@
 #include "Prim.h"
 
+// Строит остов алгоритмом Прима и сверяет его стоимость с ожидаемой.
 int main() {
     setupConsole();
     const auto& cities = exampleCities();

@@ -11,7 +11,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -19,7 +19,7 @@ void setupConsole() {
 #endif
 }
 
-// Строим счёт из общих данных. Суммы хранятся в целых копейках.
+// Создаём счёт и проверяем номер и владельца.
 Account::Account(int id, std::string owner, Money balance) : id(id), owner(std::move(owner)), balance(balance) {
     if (id < 1 || this->owner.empty()) throw std::invalid_argument("Нужны номер и владелец");
 }
@@ -30,14 +30,14 @@ const std::string& Account::holder() const { return owner; }
 
 Money Account::funds() const { return balance; }
 
-// Проверяем будущий баланс до изменения счёта.
+// Проверяем допустимый остаток.
 void Account::check(Money nextBalance) const {
     if (nextBalance < -limit() || nextBalance > maxMoney) {
         throw std::out_of_range("Баланс выйдет за допустимый предел");
     }
 }
 
-// Вызывается после проверки и записи операции в журнал.
+// Обновляем остаток счёта.
 void Account::setBalance(Money nextBalance) { balance = nextBalance; }
 
 int SavingsAccount::type() const { return 1; }
@@ -46,7 +46,7 @@ const char* SavingsAccount::title() const { return "Сберегательный
 
 Money SavingsAccount::limit() const { return 0; }
 
-// Начисляем 5% от остатка за один период.
+// Вычисляет 5% от остатка за один период.
 Money SavingsAccount::interest() const { return funds() * 5 / 100; }
 
 int CheckingAccount::type() const { return 2; }
@@ -63,10 +63,10 @@ const char* CreditAccount::title() const { return "Кредитный"; }
 
 Money CreditAccount::limit() const { return 100000; }
 
-// При долге удерживаем 12% от суммы долга за период.
+// Считаем плату за пользование кредитом.
 Money CreditAccount::interest() const { return funds() < 0 ? funds() * 12 / 100 : 0; }
 
-// Возвращаем счёт с данным номером или сообщаем об ошибке.
+// Ищем счёт по номеру.
 Account& Bank::account(int id) {
     for (auto& item : accounts) {
         if (item->number() == id) return *item;
@@ -74,7 +74,7 @@ Account& Bank::account(int id) {
     throw std::out_of_range("Счёт не найден");
 }
 
-// Проверяем номер и баланс перед тем, как сохранять объект в коллекции.
+// Добавляем счёт после проверки номера и остатка.
 void Bank::add(std::unique_ptr<Account> item) {
     for (const auto& existing : accounts) {
         if (existing->number() == item->number()) throw std::invalid_argument("Номер уже занят");
@@ -83,7 +83,7 @@ void Bank::add(std::unique_ptr<Account> item) {
     accounts.push_back(std::move(item));
 }
 
-// Общая операция для пополнения, снятия и начисления процентов.
+// Меняем остаток и записываем операцию в журнал.
 void Bank::change(Account& item, Money amount, const char* operation) {
     Money next = item.funds() + amount;
     item.check(next);
@@ -97,7 +97,7 @@ void Bank::open(int type, int id, const std::string& owner) {
     add(makeAccount(type, id, owner, 0));
 }
 
-// Для пополнения передаём положительный знак, для снятия — отрицательный.
+// Пополняем счёт или снимаем деньги.
 void Bank::deposit(int id, Money amount) {
     if (amount == 0 || amount > maxMoney || amount < -maxMoney) {
         throw std::out_of_range("Укажите допустимую ненулевую сумму");
@@ -105,12 +105,11 @@ void Bank::deposit(int id, Money amount) {
     change(account(id), amount, amount > 0 ? "Пополнение" : "Снятие");
 }
 
-// Сначала проверяем оба остатка. После записи в журнал меняем их вместе.
+// Переводим деньги между счетами.
 void Bank::transfer(int from, int to, Money amount) {
     if (from == to || amount <= 0 || amount > maxMoney) throw std::invalid_argument("Неверный перевод");
     auto& sender = account(from);
     auto& receiver = account(to);
-    // До изменения счетов проверяем, что перевод допустим для обеих сторон.
     sender.check(sender.funds() - amount);
     receiver.check(receiver.funds() + amount);
     journal.push_back("Перевод #" + std::to_string(from) + " -> #" + std::to_string(to)
@@ -119,13 +118,13 @@ void Bank::transfer(int from, int to, Money amount) {
     receiver.setBalance(receiver.funds() + amount);
 }
 
-// Ставка зависит от реального типа счёта.
+// Применяем проценты по счёту.
 void Bank::applyInterest(int id) {
     auto& item = account(id);
     change(item, item.interest(), "Проценты");
 }
 
-// Фабрика использует тот же код типа в меню и при загрузке.
+// Создаём счёт выбранного типа.
 std::unique_ptr<Account> makeAccount(int type, int id, std::string owner, Money balance) {
     switch (type) {
         case 1: return std::make_unique<SavingsAccount>(id, std::move(owner), balance);
@@ -135,7 +134,7 @@ std::unique_ptr<Account> makeAccount(int type, int id, std::string owner, Money 
     }
 }
 
-// Записываем версию, счета и журнал в текстовом формате.
+// Сохраняем счета и журнал в файл.
     void Bank::save(const std::filesystem::path& path) const {
         std::ofstream file(path);
         if (!file) throw std::runtime_error("Не удалось открыть файл для записи");
@@ -149,7 +148,7 @@ std::unique_ptr<Account> makeAccount(int type, int id, std::string owner, Money 
         if (!file) throw std::runtime_error("Ошибка сохранения");
     }
 
-    // Читаем во временный банк. Подменяем текущие данные только после всех проверок.
+    // Загружаем счета и журнал из файла.
     void Bank::load(const std::filesystem::path& path) {
         std::ifstream file(path);
         std::string format;
@@ -171,11 +170,10 @@ std::unique_ptr<Account> makeAccount(int type, int id, std::string owner, Money 
         }
         file >> std::ws;
         if (!file.eof() || file.bad()) throw std::runtime_error("Лишние данные в файле банка");
-        // К этому моменту файл целиком проверен. При ошибке исходный банк остаётся прежним.
         *this = std::move(next);
     }
 
-// Возвращаем строку целиком, чтобы в имени владельца могли быть пробелы.
+// Читаем непустую строку целиком.
 std::string readLine(const char* prompt) {
     std::cout << prompt;
     std::string line;
@@ -196,9 +194,9 @@ Number readNumber(const char* prompt, Number low, Number high) {
     return value;
 }
 
-// Номера счетов в меню всегда положительные.
+// Читаем номер счёта.
 int readId(const char* prompt = "Номер счёта: ") { return readNumber(prompt, 1, 1000000); }
-// Команды меню вызывают методы банка. После ошибки можно продолжить работу.
+// Обрабатываем команды меню банка.
 
 void runBankMenu() {
     Bank bank;

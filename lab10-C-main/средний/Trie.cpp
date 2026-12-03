@@ -8,7 +8,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -16,7 +16,7 @@ void setupConsole() {
 #endif
 }
 
-// После удаления конца слова убираем только больше не нужные ветви.
+// Удаляем слово из ветви.
 bool Trie::erase(Node& node, std::string_view suffix) {
     if (suffix.empty()) {
         if (!node.word) return false;
@@ -25,12 +25,11 @@ bool Trie::erase(Node& node, std::string_view suffix) {
     }
     auto child = node.children.find(suffix.front());
     if (child == node.children.end() || !erase(*child->second, suffix.substr(1))) return false;
-    // Удаляем ребро лишь после того, как оно перестало вести к какому-либо слову.
     if (!child->second->word && child->second->children.empty()) node.children.erase(child);
     return true;
 }
 
-// Новая ветвь нужна только для ещё отсутствующей буквы.
+// Добавляем слово в дерево.
 void Trie::insert(std::string_view word) {
     Node* node = &root;
     for (char letter : word) {
@@ -41,7 +40,7 @@ void Trie::insert(std::string_view word) {
     node->word = true;
 }
 
-// Наличие пути недостаточно: на последнем узле должна стоять метка слова.
+// Проверяем, есть ли в дереве целое слово.
 bool Trie::contains(std::string_view word) const {
     const Node* node = &root;
     for (char letter : word) {
@@ -52,5 +51,5 @@ bool Trie::contains(std::string_view word) const {
     return node->word;
 }
 
-// Сообщаем, было ли слово в дереве.
+// Удаляем слово и сообщаем, удалось ли его найти.
 bool Trie::remove(std::string_view word) { return erase(root, word); }

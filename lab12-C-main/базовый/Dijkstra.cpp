@@ -11,7 +11,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -19,7 +19,7 @@ void setupConsole() {
 #endif
 }
 
-// Поднимаемся от цели до начала и разворачиваем найденный путь.
+// Восстанавливаем путь от начальной вершины до цели.
 std::vector<int> FromStart::path(int to) const {
     if (parent[to] == -1) return {};
     std::vector<int> result;
@@ -32,7 +32,7 @@ std::vector<int> FromStart::path(int to) const {
     return result;
 }
 
-// Для каждого улучшения кладём новую пару в очередь, старую пропускаем при извлечении.
+// Находит кратчайшие пути от одной вершины в графе с неотрицательными весами.
 FromStart dijkstra(const Graph& graph, int start) {
     using Item = std::pair<long long, int>;
     std::priority_queue<Item, std::vector<Item>, std::greater<Item>> queue;
@@ -44,7 +44,6 @@ FromStart dijkstra(const Graph& graph, int start) {
     while (!queue.empty()) {
         auto [length, from] = queue.top();
         queue.pop();
-        // При улучшении в куче остаётся старая оценка. Пропускаем её.
         if (length != distance[from]) continue;
         for (auto edge : graph[from]) {
             if (edge.weight < 0) throw std::invalid_argument("Дейкстре нужны неотрицательные веса");

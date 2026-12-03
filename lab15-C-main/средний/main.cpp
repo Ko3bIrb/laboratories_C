@@ -1,6 +1,7 @@
 #include "Kmp.h"
 #include <iostream>
 
+// Ищет все вхождения образца и демонстрирует удаление дубликатов.
 int main() {
     setupConsole();
     const std::string text = "ababa aba", pattern = "aba";

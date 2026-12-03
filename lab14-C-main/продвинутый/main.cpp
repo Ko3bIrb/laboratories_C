@@ -2,8 +2,10 @@
 #include <iostream>
 #include <limits>
 
+// Решает задачу о рюкзаке и ищет общую подпоследовательность.
 int main() {
     setupConsole();
+    // Максимальный размер таблицы.
     constexpr std::size_t maxCells = 100000;
     int count, capacity;
     std::cout << "Количество предметов и вместимость: ";

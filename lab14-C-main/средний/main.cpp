@@ -1,6 +1,7 @@
 #include "Knapsack.h"
 #include <iostream>
 
+// Находит лучшую ценность и показывает, какие предметы вошли в рюкзак.
 int main() {
     setupConsole();
     const std::vector<Item> items{{2, 3}, {3, 4}, {4, 5}, {5, 8}};

@@ -7,7 +7,9 @@
 
 int runGraphApp();
 
+// Неориентированный граф с матрицей смежности.
 class Graph {
+    // Отметки о наличии рёбер между вершинами.
     std::vector<std::vector<bool>> matrix;
 
     void visit(int vertex, std::vector<bool>& seen, std::vector<int>& order) const;
@@ -31,6 +33,7 @@ public:
 
     std::vector<std::vector<int>> components() const;
 
+    // Возвращаем кратчайший путь или пустой список.
     std::vector<int> shortestPath(int start, int finish) const;
 };
 

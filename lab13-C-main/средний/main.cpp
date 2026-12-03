@@ -1,5 +1,6 @@
 #include "Kruskal.h"
 
+// Строит остов алгоритмом Краскала и сверяет его стоимость с ожидаемой.
 int main() {
     setupConsole();
     const auto& cities = exampleCities();

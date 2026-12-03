@@ -13,7 +13,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -21,36 +21,35 @@ void setupConsole() {
 #endif
 }
 
-// Храним рёбра в порядке выбора алгоритмом.
+// Добавляем дорогу и обновляем общую стоимость.
 void Forest::add(Road road) {
     roads.push_back(road);
     cost += road.cost;
 }
 
-// Каждый город изначально составляет своё собственное множество.
+// Создаём отдельную группу для каждого города.
 DisjointSets::DisjointSets(int size) : parent(size), rank(size) {
     std::iota(parent.begin(), parent.end(), 0);
 }
 
-// Во время поиска корня сокращаем путь для следующих запросов.
+// Находим группу, в которую входит город.
 int DisjointSets::find(int vertex) {
     if (parent[vertex] != vertex) parent[vertex] = find(parent[vertex]);
     return parent[vertex];
 }
 
-// Объединяем меньшую по рангу структуру с большей. Общее множество означало бы цикл.
+// Объединяем группы двух городов.
 bool DisjointSets::join(int a, int b) {
     a = find(a);
     b = find(b);
     if (a == b) return false;
     if (rank[a] < rank[b]) std::swap(a, b);
     parent[b] = a;
-    // Оценка высоты увеличивается только при объединении деревьев одинакового ранга.
     if (rank[a] == rank[b]) ++rank[a];
     return true;
 }
 
-// Сравниваем алгоритмы на одних графах с цепочкой и дополнительными дорогами.
+// Сравниваем время работы Прима и Краскала.
 static void benchmark() {
     std::mt19937 random(13);
     std::uniform_int_distribution<int> cost(1, 100);
@@ -74,7 +73,7 @@ static void benchmark() {
     }
 }
 
-// Принимаем свой список дорог или используем пример из методички.
+// Принимает список дорог и сравнивает результаты двух алгоритмов.
 int runNetwork() {
     std::cout << "0 — пример, 1 — свои дороги: ";
     int mode;
@@ -106,7 +105,7 @@ int runNetwork() {
     return 0;
 }
 
-// Добавляем к каждой компоненте самое дешёвое ребро, ведущее в новый город.
+// Строим минимальный остов алгоритмом Прима.
 Forest prim(int size, const std::vector<Road>& roads) {
     std::vector<std::vector<Road>> adjacent(size);
     for (Road road : roads) {
@@ -119,12 +118,13 @@ Forest prim(int size, const std::vector<Road>& roads) {
     std::vector<bool> used(size);
     for (int start = 0; start < size; ++start) {
         if (used[start]) continue;
+        // Начинаем новую группу городов.
         result.groups.emplace_back();
         queue.push({-1, start, 0});
         while (!queue.empty()) {
             Road road = queue.top();
             queue.pop();
-            // Если оба конца уже в остове, добавление дороги создало бы цикл.
+            // Пропускаем дороги, которые создают цикл.
             if (used[road.to]) continue;
             used[road.to] = true;
             result.groups.back().push_back(road.to);
@@ -137,7 +137,7 @@ Forest prim(int size, const std::vector<Road>& roads) {
     return result;
 }
 
-// Сортируем рёбра по цене и берём те, которые соединяют разные множества.
+// Строим минимальный остов алгоритмом Краскала.
 Forest kruskal(int size, std::vector<Road> roads) {
     std::sort(roads.begin(), roads.end(), cheaper);
     DisjointSets dsu(size);
@@ -145,6 +145,7 @@ Forest kruskal(int size, std::vector<Road> roads) {
     for (Road road : roads) {
         if (dsu.join(road.from, road.to)) result.add(road);
     }
+    // Собираем города в итоговые группы.
     std::vector<int> groupIndex(size, -1);
     for (int vertex = 0; vertex < size; ++vertex) {
         int root = dsu.find(vertex);
@@ -157,18 +158,19 @@ Forest kruskal(int size, std::vector<Road> roads) {
     return result;
 }
 
-// Один и тот же пример нужен для сопоставления стоимости, выбранной двумя алгоритмами.
+// Возвращаем названия городов из примера.
 const std::vector<std::string>& exampleCities() {
     static const std::vector<std::string> names{"A", "B", "C", "D", "E", "F"};
     return names;
 }
 
+// Возвращаем дороги из примера.
 const std::vector<Road>& exampleRoads() {
     static const std::vector<Road> roads{{0,1,4}, {0,2,3}, {1,2,2}, {1,3,2}, {2,4,3}, {3,4,5}, {4,5,5}};
     return roads;
 }
 
-// Выводим стоимость, порядок выбора дорог и компоненты несвязного графа.
+// Печатаем дороги, общую стоимость и группы городов.
 void printForest(const char* algorithm, const Forest& forest, const std::vector<std::string>& names) {
     std::cout << algorithm << '\n';
     if (forest.groups.size() == 1) std::cout << "Минимальная стоимость: " << forest.cost << '\n';

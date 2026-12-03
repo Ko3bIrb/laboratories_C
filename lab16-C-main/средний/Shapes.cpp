@@ -8,7 +8,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -16,19 +16,21 @@ void setupConsole() {
 #endif
 }
 
-// Все размеры и коэффициенты в примере положительные и конечные.
+// Проверяем допустимость размера.
 double Shape::positive(double value) {
     if (!std::isfinite(value) || value <= 0) throw std::invalid_argument("Нужно положительное число");
     return value;
 }
 
-// Считаем и обычное создание, и копирование через clone().
+// Учитываем создание новой фигуры.
 Shape::Shape() { ++alive; }
 
 Shape::Shape(const Shape&) { ++alive; }
 
+// Учитываем удаление фигуры.
 Shape::~Shape() { --alive; }
 
+// Возвращаем число существующих фигур.
 int Shape::count() { return alive; }
 
 constexpr double pi = 3.141592653589793;
@@ -50,7 +52,7 @@ public:
     RectangleShape(double width, double height) : width(positive(width)), height(positive(height)) {}
     double area() const override { return width * height; }
     double perimeter() const override { return 2 * (width + height); }
-    // При масштабировании меняются обе стороны.
+    // Масштабируем прямоугольник.
     void scale(double factor) override {
         factor = positive(factor);
         width *= factor;
@@ -64,9 +66,10 @@ class Triangle : public Shape {
     double a, b, c;
 public:
     Triangle(double a, double b, double c) : a(positive(a)), b(positive(b)), c(positive(c)) {
+        // Проверяем, существует ли треугольник.
         if (a + b <= c || a + c <= b || b + c <= a) throw std::invalid_argument("Такого треугольника нет");
     }
-    // Используем формулу Герона по трём сторонам.
+    // Считаем площадь треугольника.
     double area() const override {
         double half = perimeter() / 2;
         return std::sqrt(half * (half - a) * (half - b) * (half - c));
@@ -82,7 +85,7 @@ public:
     const char* name() const override { return "Треугольник"; }
 };
 
-// Фабрика выбирает конкретный класс и возвращает общий указатель Shape.
+// Создаём фигуру выбранного типа.
 std::unique_ptr<Shape> makeShape(ShapeType type, double a, double b, double c) {
     switch (type) {
         case ShapeType::circle: return std::make_unique<Circle>(a);

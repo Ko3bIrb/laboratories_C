@@ -15,7 +15,7 @@
 #include <windows.h>
 #endif
 
-// Задаём кодировку консоли Windows для русских сообщений.
+// Настраиваем консоль Windows для русского текста.
 void setupConsole() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -23,7 +23,7 @@ void setupConsole() {
 #endif
 }
 
-// Поднимаемся от цели до начала и разворачиваем найденный путь.
+// Восстанавливаем путь от начальной вершины до цели.
 std::vector<int> FromStart::path(int to) const {
     if (parent[to] == -1) return {};
     std::vector<int> result;
@@ -36,7 +36,7 @@ std::vector<int> FromStart::path(int to) const {
     return result;
 }
 
-// Идём по записанным первым шагам до нужной вершины.
+// Восстанавливаем путь между двумя вершинами.
 std::vector<int> Paths::path(int from, int to) const {
     if (next[from][to] == -1) return {};
     std::vector<int> result{from};
@@ -47,7 +47,7 @@ std::vector<int> Paths::path(int from, int to) const {
     return result;
 }
 
-// Случайные неотрицательные веса, около 20% возможных рёбер и связующая цепочка.
+// Создаём случайный связный граф для сравнения.
 static Graph randomGraph(int size, std::mt19937& random) {
     Graph graph(size);
     std::uniform_int_distribution<int> percentage(0, 99), weight(1, 50);
@@ -62,7 +62,7 @@ static Graph randomGraph(int size, std::mt19937& random) {
     return graph;
 }
 
-// Обоим алгоритмам даём одинаковый граф. У Флойда берём строку того же старта.
+// Сравнивает время работы алгоритмов и сверяет расстояния от одной вершины.
 bool comparePaths() {
     std::cout << "V | Дейкстра, мкс | Флойд–Уоршелл, мкс | Строки равны\n";
     std::mt19937 random(12);
@@ -70,6 +70,7 @@ bool comparePaths() {
     for (int size : {10, 20, 50, 100}) {
         Graph graph = randomGraph(size, random);
         int start = std::uniform_int_distribution<int>(0, size - 1)(random);
+        // Считаем среднее время по нескольким замерам.
         constexpr int repeat = 12;
         double single = 0, all = 0;
         bool equal = true;
@@ -98,7 +99,7 @@ bool comparePaths() {
     return true;
 }
 
-// Для каждого улучшения кладём новую пару в очередь, старую пропускаем при извлечении.
+// Находит кратчайшие пути от одной вершины в графе с неотрицательными весами.
 FromStart dijkstra(const Graph& graph, int start) {
     using Item = std::pair<long long, int>;
     std::priority_queue<Item, std::vector<Item>, std::greater<Item>> queue;
@@ -110,7 +111,6 @@ FromStart dijkstra(const Graph& graph, int start) {
     while (!queue.empty()) {
         auto [length, from] = queue.top();
         queue.pop();
-        // При улучшении в куче остаётся старая оценка. Пропускаем её.
         if (length != distance[from]) continue;
         for (auto edge : graph[from]) {
             if (edge.weight < 0) throw std::invalid_argument("Дейкстре нужны неотрицательные веса");
@@ -124,7 +124,7 @@ FromStart dijkstra(const Graph& graph, int start) {
     return result;
 }
 
-// Сначала есть только прямые рёбра. Затем разрешаем новые промежуточные вершины.
+// Находит кратчайшие пути между всеми парами вершин.
 Paths floydWarshall(const Graph& graph) {
     int size = static_cast<int>(graph.size());
     Paths result{std::vector<Distances>(size, Distances(size, infinity)),
@@ -140,7 +140,7 @@ Paths floydWarshall(const Graph& graph) {
             }
         }
     }
-    // Внешний цикл по middle меняет набор вершин, через которые уже можно строить путь.
+    // Проверяем, можно ли сократить пути.
     for (int middle = 0; middle < size; ++middle) {
         for (int from = 0; from < size; ++from) {
             if (distance[from][middle] == infinity) continue;
@@ -149,19 +149,18 @@ Paths floydWarshall(const Graph& graph) {
                 long long candidate = distance[from][middle] + distance[middle][to];
                 if (candidate >= distance[from][to]) continue;
                 distance[from][to] = candidate;
-                // Для нового маршрута первый шаг совпадает с первым шагом на пути к middle.
                 result.next[from][to] = result.next[from][middle];
             }
         }
     }
-    // При отрицательном цикле кратчайший путь может не иметь конечного веса.
+    // Проверяем, есть ли отрицательный цикл.
     for (int vertex = 0; vertex < size; ++vertex) {
         if (distance[vertex][vertex] < 0) throw std::logic_error("Обнаружен отрицательный цикл");
     }
     return result;
 }
 
-// Печатаем бесконечные расстояния как INF, чтобы матрица читалась легче.
+// Печатаем матрицу расстояний.
 static void printMatrix(const Paths& paths) {
     for (const auto& row : paths.distance) {
         for (auto value : row) {
@@ -172,6 +171,7 @@ static void printMatrix(const Paths& paths) {
     }
 }
 
+// Показывает поиск путей в графе с отрицательным ребром.
 void showDirectedExample() {
     Graph directed{{{1, 3}, {2, 14}}, {{2, -2}}, {{3, 4}}, {}};
     Paths paths = floydWarshall(directed);
